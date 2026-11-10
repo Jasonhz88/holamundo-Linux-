@@ -97,14 +97,18 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Instalar boto3
-        run: pip install boto3
+      - name: Instalar boto3 y el SDK de X-Ray
+        run: pip install boto3 -r back/requirements.txt
 
       - name: Probar el back (back/test_app.py)
         run: python -m unittest discover -s back -v
 
-      - name: Empaquetar el back (back.zip)
-        run: cd back && zip -X ../back.zip app.py
+      - name: Empaquetar el back (back.zip = app.py + el SDK de X-Ray)
+        run: |
+          pip install -r back/requirements.txt --no-deps --target paquete --quiet
+          cp back/app.py paquete/
+          cd paquete && zip -qrX ../back.zip . -x '*__pycache__*'
+          cd .. && ls -lh back.zip
 
       - name: Entrar a AWS con OIDC (sin llaves)
         uses: aws-actions/configure-aws-credentials@v4
